@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { NAV_ITEMS, type NavItem } from '@/constants/navigation';
 import { usePermission } from '@/hooks/usePermission';
@@ -12,6 +12,7 @@ import { cn } from '@/utils/cn';
 
 function isVisible(item: NavItem, can: (p: NavItem['permission']) => boolean): boolean {
   if (item.permission && !can(item.permission)) return false;
+  if (item.anyPermission && !item.anyPermission.some((p) => can(p))) return false;
   return true;
 }
 
@@ -27,7 +28,7 @@ function collectLeaves(items: NavItem[]): Leaf[] {
   const walk = (list: NavItem[]) => {
     for (const item of list) {
       if (item.children?.length) walk(item.children);
-      else if (item.to) leaves.push({ full: item.to, base: item.to.split('?')[0] });
+      else if (item.to && !item.external) leaves.push({ full: item.to, base: item.to.split('?')[0] });
     }
   };
   walk(items);
@@ -213,6 +214,26 @@ function SidebarLink({
   const isActive = !!activeHref && activeHref === item.to;
   const activeClasses = 'bg-brand-600 text-white shadow-soft ring-1 ring-shade/10';
   const idleClasses = 'text-ink/70 hover:bg-shade/[0.06] hover:text-ink';
+
+  if (item.external) {
+    const ext = rail
+      ? 'mx-auto flex h-10 w-10 items-center justify-center rounded-lg transition-colors'
+      : 'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors';
+    return (
+      <a
+        href={item.to}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={item.label}
+        title={item.label}
+        className={cn(ext, FOCUS_RING, idleClasses)}
+      >
+        {item.icon && <item.icon className={rail ? 'h-[18px] w-[18px]' : 'h-4 w-4'} strokeWidth={1.75} />}
+        {!rail && item.label}
+        {!rail && <ExternalLink className="ml-auto h-3.5 w-3.5 opacity-50" aria-hidden />}
+      </a>
+    );
+  }
 
   if (rail) {
     return (

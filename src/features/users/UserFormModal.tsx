@@ -13,6 +13,7 @@ import { toast } from '@/store/toast.store';
 import type { ManagedUser } from '@/types/user.types';
 import type { PermissionKey } from '@/constants/permissions';
 import { PermissionMatrix } from './PermissionMatrix';
+import { ToolAccess } from './ToolAccess';
 
 interface FormValues {
   firstName: string;
@@ -210,8 +211,10 @@ export function UserFormModal({
             Checked items reflect the role&apos;s defaults. Toggle any permission to grant or revoke it for this user
             specifically.
           </p>
-          <PermissionMatrix checked={isChecked} onToggle={toggle} />
+          <PermissionMatrix checked={isChecked} onToggle={toggle} skip={['tools']} />
         </div>
+
+        <ToolAccess checked={isChecked} onToggle={toggle} />
 
         <div className="flex justify-end gap-2 pt-2">
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>

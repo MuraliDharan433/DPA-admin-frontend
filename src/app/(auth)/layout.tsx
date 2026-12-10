@@ -13,7 +13,7 @@ const STATS = [
 export default function AuthGroupLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="relative flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-20">
+      <div className="relative flex flex-col justify-center px-6 py-12 sm:px-12 lg:order-2 lg:px-20">
         <div className="absolute right-4 top-4">
           <ThemeToggle />
         </div>
@@ -29,7 +29,7 @@ export default function AuthGroupLayout({ children }: { children: React.ReactNod
         {children}
       </div>
 
-      <div className="relative sticky top-0 hidden h-screen overflow-hidden bg-navy lg:block">
+      <div className="relative sticky top-0 hidden h-screen overflow-hidden bg-navy lg:order-1 lg:block">
         {/* colour wash */}
         <div
           className="absolute inset-0"
@@ -49,8 +49,8 @@ export default function AuthGroupLayout({ children }: { children: React.ReactNod
           }}
         />
         {/* decorative orbit rings, echoing the logo */}
-        <div className="absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-white/10" />
-        <div className="absolute -right-24 -top-24 h-[28rem] w-[28rem] rounded-full border border-white/10" />
+        <div className="absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-white/10" />
+        <div className="absolute -left-24 -top-24 h-[28rem] w-[28rem] rounded-full border border-white/10" />
 
         <div className="relative flex h-full flex-col justify-between p-10 text-white xl:p-14">
           <span className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-white/80 backdrop-blur">
