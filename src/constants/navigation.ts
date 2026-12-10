@@ -18,6 +18,7 @@ import {
   Sparkles,
   CheckCircle2,
   Award,
+  Wrench,
 } from 'lucide-react';
 import type { PermissionKey } from './permissions';
 import { PERMISSIONS } from './permissions';
@@ -27,6 +28,10 @@ export interface NavItem {
   to?: string;
   icon?: LucideIcon;
   permission?: PermissionKey;
+  /** Visible when the user has ANY of these (used for the DPA Tools link). */
+  anyPermission?: PermissionKey[];
+  /** Opens another app in a new tab instead of a page of this dashboard. */
+  external?: boolean;
   children?: NavItem[];
 }
 
@@ -70,6 +75,21 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Reports', to: '/reports', icon: FileBarChart, permission: PERMISSIONS.REPORTS_VIEW },
   { label: 'Audit Logs', to: '/audit-logs', icon: ShieldCheck, permission: PERMISSIONS.AUDIT_LOGS_VIEW },
   { label: 'Settings', to: '/settings', icon: Settings, permission: PERMISSIONS.SETTINGS_VIEW },
+  {
+    // The DPA Tools app (PDF editor, PDF to Word, AI resume and notice writer). Shown only to people the Owner enabled for at least one tool.
+    label: 'DPA Tools',
+    to: process.env.NEXT_PUBLIC_TOOLS_URL || 'http://localhost:4000',
+    icon: Wrench,
+    external: true,
+    anyPermission: [
+      PERMISSIONS.TOOLS_RESUME,
+      PERMISSIONS.TOOLS_PDF_EDITOR,
+      PERMISSIONS.TOOLS_PDF_TO_WORD,
+      PERMISSIONS.TOOLS_PDF_PROPERTIES,
+      PERMISSIONS.TOOLS_PDF_MERGE,
+      PERMISSIONS.TOOLS_PDF_TOOLBOX,
+    ],
+  },
 ];
 
 /**

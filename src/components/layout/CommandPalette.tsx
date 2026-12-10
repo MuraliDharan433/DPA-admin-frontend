@@ -27,6 +27,7 @@ function collectPages(items: NavItem[], can: (p: PermissionKey) => boolean, pare
   const out: Entry[] = [];
   for (const item of items) {
     if (item.permission && !can(item.permission)) continue;
+    if (item.external) continue; // links to another app: not a page of this dashboard
     if (item.children?.length) {
       out.push(...collectPages(item.children, can, item));
     } else if (item.to) {

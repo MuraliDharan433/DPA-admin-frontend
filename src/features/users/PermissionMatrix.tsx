@@ -13,16 +13,18 @@ export function PermissionMatrix({
   checked,
   onToggle,
   disabledKeys,
+  skip,
 }: {
   checked: (key: PermissionKey) => boolean;
   onToggle: (key: PermissionKey) => void;
   disabledKeys?: PermissionKey[];
+  skip?: string[];
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-shade/[0.06]">
       <table className="w-full min-w-[480px] text-sm">
         <tbody className="divide-y divide-shade/[0.06]">
-          {Object.entries(PERMISSION_GROUPS).map(([group, def]) => (
+          {Object.entries(PERMISSION_GROUPS).filter(([group]) => !skip?.includes(group)).map(([group, def]) => (
             <tr key={group}>
               <td className="w-40 px-4 py-3 align-top text-sm font-medium text-ink">{def.label}</td>
               <td className="px-4 py-3">
