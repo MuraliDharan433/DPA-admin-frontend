@@ -104,7 +104,7 @@ export function ResumeTab({ studentId }: { studentId: string }) {
       ) : (
         <div className="space-y-2">
           {versions.map((v) => (
-            <div key={v._id} className="flex items-center justify-between rounded-xl border border-black/[0.06] p-3">
+            <div key={v._id} className="flex items-center justify-between rounded-xl border border-shade/[0.06] p-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50">
                   <FileText className="h-4 w-4 text-brand-500" />
@@ -122,14 +122,14 @@ export function ResumeTab({ studentId }: { studentId: string }) {
               <div className="flex items-center gap-1">
                 <button
                   onClick={() => openFile(v._id, false)}
-                  className="rounded-lg p-1.5 text-ink/40 hover:bg-black/[0.04] hover:text-ink/70"
+                  className="rounded-lg p-1.5 text-ink/40 hover:bg-shade/[0.04] hover:text-ink/70"
                   title="Preview"
                 >
                   <Eye className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => openFile(v._id, true)}
-                  className="rounded-lg p-1.5 text-ink/40 hover:bg-black/[0.04] hover:text-ink/70"
+                  className="rounded-lg p-1.5 text-ink/40 hover:bg-shade/[0.04] hover:text-ink/70"
                   title="Download"
                 >
                   <Download className="h-4 w-4" />

@@ -35,20 +35,20 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
       <div className="absolute inset-0 bg-navy/40 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
       <div
         className={cn(
-          'relative flex max-h-[90vh] w-full flex-col rounded-t-2xl bg-white shadow-lift sm:rounded-2xl',
+          'relative flex max-h-[90vh] w-full flex-col rounded-t-2xl bg-surface shadow-lift sm:rounded-2xl',
           SIZE_CLASSES[size],
         )}
         role="dialog"
         aria-modal="true"
       >
-        <div className="flex items-start justify-between border-b border-black/[0.06] px-5 py-4">
+        <div className="flex items-start justify-between border-b border-shade/[0.06] px-5 py-4">
           <div>
             <h2 className="font-display text-base font-semibold text-ink">{title}</h2>
             {description && <p className="mt-0.5 text-sm text-ink/50">{description}</p>}
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1 text-ink/40 hover:bg-black/[0.04] hover:text-ink/70"
+            className="rounded-lg p-1 text-ink/40 hover:bg-shade/[0.04] hover:text-ink/70"
             aria-label="Close"
           >
             <X className="h-5 w-5" />

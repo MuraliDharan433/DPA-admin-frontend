@@ -8,7 +8,7 @@ const TONE_CLASSES: Record<Tone, string> = {
   success: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   warning: 'bg-amber-50 text-amber-700 ring-amber-200',
   danger: 'bg-red-50 text-red-700 ring-red-200',
-  neutral: 'bg-black/[0.04] text-ink/60 ring-black/10',
+  neutral: 'bg-shade/[0.04] text-ink/60 ring-shade/10',
   cyan: 'bg-sky-50 text-sky-700 ring-sky-200',
 };
 

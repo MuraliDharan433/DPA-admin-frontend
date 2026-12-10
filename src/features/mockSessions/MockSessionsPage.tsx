@@ -26,7 +26,7 @@ function StarRating({ value }: { value: number }) {
   return (
     <div className="flex items-center gap-0.5" aria-label={`Rated ${value} out of 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <Star key={n} aria-hidden className={cn('h-3.5 w-3.5', n <= value ? 'fill-amber-400 text-amber-400' : 'text-black/15')} />
+        <Star key={n} aria-hidden className={cn('h-3.5 w-3.5', n <= value ? 'fill-amber-400 text-amber-400' : 'text-shade/15')} />
       ))}
     </div>
   );
@@ -55,8 +55,10 @@ export function MockSessionsPage() {
     onError: (err) => toast.error('Could not delete mock session', getErrorMessage(err)),
   });
 
-  const studentInfo = (s: Student | string) => (typeof s === 'string' ? null : s);
-  const trainerName = (t: UserRef | string) => (typeof t === 'string' ? '-' : `${t.firstName} ${t.lastName}`);
+  const studentInfo = (s: Student | string | null | undefined) => (!s || typeof s === 'string' ? null : s);
+  // Referenced records can be null if the student/user was deleted after the session was logged.
+  const trainerName = (t: UserRef | string | null | undefined) =>
+    !t || typeof t === 'string' ? '-' : `${t.firstName} ${t.lastName}`;
 
   const columns: Column<MockSession>[] = [
     {

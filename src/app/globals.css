@@ -19,6 +19,12 @@
 
   --color-navy: #0a192f;
   --color-ink: #0f172a;
+
+  /* Semantic tokens - remapped under html.dark below. */
+  --color-surface: #ffffff; /* cards, inputs, menus */
+  --color-canvas: #f6f9ff; /* page background */
+  --color-shade: #000000; /* base for subtle overlays/borders: border-shade/10 etc. */
+  --color-sidebar: #e9eef8; /* brand-tinted gray in light mode, navy in dark mode */
   --color-cyan-accent: #38bdf8;
   --color-success: #10b981;
 
@@ -35,6 +41,61 @@
   --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+:root {
+  --chart-grid: rgb(10 25 47 / 0.07);
+  --chart-axis: rgb(15 23 42 / 0.45);
+}
+
+/* Dark theme: toggled by adding the "dark" class to <html> (see ThemeToggle). */
+html.dark {
+  color-scheme: dark;
+
+  --color-surface: #111c30;
+  --color-canvas: #0a1322;
+  --color-sidebar: #0a192f;
+  --color-shade: #ffffff;
+  --color-ink: #e6edf7;
+
+  /* Light tints become deep tints. */
+  --color-brand-50: #13233f;
+  --color-brand-100: #17305a;
+  --color-brand-200: #24467f;
+  --color-red-50: #2b1519;
+  --color-red-200: #5e2630;
+  --color-red-700: #fca5a5;
+  --color-amber-50: #2b2210;
+  --color-amber-200: #5c4716;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-emerald-50: #0f2b21;
+  --color-emerald-200: #1d5c44;
+  --color-emerald-600: #34d399;
+  --color-emerald-700: #6ee7b7;
+  --color-sky-50: #0c2637;
+  --color-sky-200: #1e506f;
+  --color-sky-600: #38bdf8;
+  --color-sky-700: #7dd3fc;
+  --color-violet-50: #231b3f;
+  --color-violet-600: #a78bfa;
+
+  --chart-grid: rgb(255 255 255 / 0.08);
+  --chart-axis: rgb(230 237 247 / 0.55);
+}
+
+/* Brand-coloured text and links need a lighter shade on dark surfaces. */
+html.dark .text-brand-600,
+html.dark .text-brand-700,
+html.dark .hover\:text-brand-700:hover {
+  color: #8fb4fa;
+}
+html.dark .text-red-600 {
+  color: #f87171;
+}
+html.dark ::selection {
+  background-color: #24467f;
+  color: #fff;
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -42,7 +103,7 @@
   }
 
   body {
-    @apply bg-brand-50/40 text-ink font-sans antialiased;
+    @apply bg-canvas text-ink font-sans antialiased;
   }
 
   ::selection {
@@ -96,4 +157,14 @@
     background-color: theme(--color-brand-200);
     border-radius: 9999px;
   }
+}
+
+
+/* Login showcase: gentle floating motion (reduced-motion is handled globally above). */
+@keyframes auth-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.auth-float {
+  animation: auth-float 7s ease-in-out infinite;
 }

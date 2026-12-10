@@ -73,7 +73,7 @@ export function PlacementsPage() {
               e.stopPropagation();
               setEditing(s);
             }}
-            className="rounded-lg p-1.5 text-ink/40 hover:bg-black/[0.04] hover:text-ink/70"
+            className="rounded-lg p-1.5 text-ink/40 hover:bg-shade/[0.04] hover:text-ink/70"
             title="Edit Placement"
           >
             <Pencil className="h-4 w-4" />

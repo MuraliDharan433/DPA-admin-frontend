@@ -70,7 +70,7 @@ export function ProgressTab({ student }: { student: Student }) {
         <p className="text-sm text-ink/60">
           {completedByName.size} of {modules.length} classes completed
         </p>
-        <div className="h-2 w-40 overflow-hidden rounded-full bg-black/[0.06]">
+        <div className="h-2 w-40 overflow-hidden rounded-full bg-shade/[0.06]">
           <div
             className="h-full rounded-full bg-brand-600 transition-all"
             style={{ width: `${modules.length ? (completedByName.size / modules.length) * 100 : 0}%` }}
@@ -89,8 +89,8 @@ export function ProgressTab({ student }: { student: Student }) {
               disabled={!canEdit || toggleMutation.isPending}
               className={cn(
                 'flex w-full items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors',
-                done ? 'border-brand-200 bg-brand-50/60 text-brand-800' : 'border-black/[0.06] text-ink/70',
-                canEdit && 'hover:bg-black/[0.02]',
+                done ? 'border-brand-200 bg-brand-50/60 text-brand-800' : 'border-shade/[0.06] text-ink/70',
+                canEdit && 'hover:bg-shade/[0.02]',
               )}
             >
               <span className="flex items-center gap-2.5">

@@ -313,7 +313,7 @@ export function StudentFormPage({ studentId }: { studentId?: string }) {
                   <p className="mb-1.5 text-sm font-medium text-ink/80">Companies Worked</p>
                   <div className="space-y-2">
                     {workFields.map((field, index) => (
-                      <div key={field.id} className="grid grid-cols-1 gap-2 rounded-xl border border-black/[0.06] p-3 sm:grid-cols-[1fr_1fr_100px_auto]">
+                      <div key={field.id} className="grid grid-cols-1 gap-2 rounded-xl border border-shade/[0.06] p-3 sm:grid-cols-[1fr_1fr_100px_auto]">
                         <Input
                           placeholder="Company name"
                           {...register(`workHistory.${index}.company` as const)}

@@ -53,8 +53,8 @@ export function EnquiryDetailPage({ enquiryId }: { enquiryId: string }) {
   /** Counselors call/handle enquiries day-to-day, but Admins also manage students directly -
    * both are valid assignees for an enquiry itself and for follow-up tasks on it. */
   const { data: assignees } = useQuery({
-    queryKey: ['users', 'lookup', 'COUNSELOR,ADMIN'],
-    queryFn: () => usersApi.lookup('COUNSELOR,ADMIN'),
+    queryKey: ['users', 'lookup', 'OWNER,ADMIN,COUNSELOR'],
+    queryFn: () => usersApi.lookup('OWNER,ADMIN,COUNSELOR'),
     enabled: can(PERMISSIONS.ENQUIRIES_ASSIGN) || can(PERMISSIONS.ENQUIRIES_EDIT),
   });
 
@@ -62,8 +62,8 @@ export function EnquiryDetailPage({ enquiryId }: { enquiryId: string }) {
     mutationFn: (status: string) => enquiriesApi.updateStatus(enquiryId, status),
     onSuccess: () => {
       toast.success('Status updated');
-      queryClient.invalidateQueries({ queryKey: ['enquiries', enquiryId] });
       queryClient.invalidateQueries({ queryKey: ['enquiries'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (err) => toast.error('Could not update status', getErrorMessage(err)),
   });
@@ -72,7 +72,7 @@ export function EnquiryDetailPage({ enquiryId }: { enquiryId: string }) {
     mutationFn: (assignedTo: string) => enquiriesApi.assign(enquiryId, assignedTo),
     onSuccess: () => {
       toast.success('Enquiry assigned');
-      queryClient.invalidateQueries({ queryKey: ['enquiries', enquiryId] });
+      queryClient.invalidateQueries({ queryKey: ['enquiries'] });
     },
     onError: (err) => toast.error('Could not assign enquiry', getErrorMessage(err)),
   });
@@ -82,6 +82,8 @@ export function EnquiryDetailPage({ enquiryId }: { enquiryId: string }) {
     onSuccess: () => {
       toast.success('Enquiry deleted');
       queryClient.invalidateQueries({ queryKey: ['enquiries'] });
+      queryClient.invalidateQueries({ queryKey: ['follow-ups'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       router.push('/enquiries');
     },
     onError: (err) => toast.error('Could not delete enquiry', getErrorMessage(err)),
@@ -94,6 +96,10 @@ export function EnquiryDetailPage({ enquiryId }: { enquiryId: string }) {
       toast.success('Follow-up scheduled');
       reset();
       queryClient.invalidateQueries({ queryKey: ['enquiries', enquiryId, 'follow-ups'] });
+      // The Follow-ups page, enquiry lists and dashboard counts also depend on this.
+      queryClient.invalidateQueries({ queryKey: ['follow-ups'] });
+      queryClient.invalidateQueries({ queryKey: ['enquiries'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (err) => toast.error('Could not add follow-up', getErrorMessage(err)),
   });
@@ -194,7 +200,7 @@ export function EnquiryDetailPage({ enquiryId }: { enquiryId: string }) {
           {can(PERMISSIONS.ENQUIRIES_EDIT) && (
             <form
               onSubmit={handleSubmit((v) => addFollowUpMutation.mutate(v))}
-              className="grid grid-cols-1 gap-3 rounded-xl border border-black/[0.06] p-3 sm:grid-cols-4"
+              className="grid grid-cols-1 gap-3 rounded-xl border border-shade/[0.06] p-3 sm:grid-cols-4"
             >
               <Input type="date" {...register('followUpDate', { required: true })} />
               <Input type="time" {...register('followUpTime')} />
@@ -220,7 +226,7 @@ export function EnquiryDetailPage({ enquiryId }: { enquiryId: string }) {
           ) : (
             <div className="space-y-2">
               {followUps.map((f: FollowUp) => (
-                <div key={f._id} className="flex items-center justify-between rounded-xl border border-black/[0.06] p-3">
+                <div key={f._id} className="flex items-center justify-between rounded-xl border border-shade/[0.06] p-3">
                   <div>
                     <p className="text-sm font-medium text-ink">
                       {format(new Date(f.followUpDate), 'dd MMM yyyy')} {f.followUpTime && `at ${f.followUpTime}`}

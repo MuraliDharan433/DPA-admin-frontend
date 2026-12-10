@@ -131,7 +131,7 @@ export function StudentProfilePage({ studentId }: { studentId: string }) {
       </Card>
 
       <Card>
-        <div className="scrollbar-thin flex gap-1 overflow-x-auto border-b border-black/[0.06] px-4">
+        <div className="scrollbar-none flex gap-1 overflow-x-auto border-b border-shade/[0.06] px-4">
           {TABS.map((t) => (
             <button
               key={t}
@@ -238,7 +238,7 @@ export function StudentProfilePage({ studentId }: { studentId: string }) {
                     ) : (
                       <div className="space-y-2">
                         {student.workHistory.map((w, i) => (
-                          <div key={i} className="rounded-xl border border-black/[0.06] p-3 text-sm">
+                          <div key={i} className="rounded-xl border border-shade/[0.06] p-3 text-sm">
                             <p className="font-medium text-ink">{w.company}</p>
                             <p className="text-xs text-ink/45">
                               {w.role || 'Role not specified'}
@@ -283,7 +283,7 @@ export function StudentProfilePage({ studentId }: { studentId: string }) {
                   <input
                     {...register('text')}
                     placeholder="Add a note about this student..."
-                    className="h-10 flex-1 rounded-lg border border-black/10 px-3 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
+                    className="h-10 flex-1 rounded-lg border border-shade/10 px-3 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
                   />
                   <Button type="submit" isLoading={addNoteMutation.isPending}>
                     <Plus className="h-4 w-4" /> Add
@@ -295,7 +295,7 @@ export function StudentProfilePage({ studentId }: { studentId: string }) {
               ) : (
                 <div className="space-y-3">
                   {[...student.notes].reverse().map((note, i) => (
-                    <div key={i} className="rounded-xl border border-black/[0.06] p-3">
+                    <div key={i} className="rounded-xl border border-shade/[0.06] p-3">
                       <p className="text-sm text-ink">{note.text}</p>
                       <p className="mt-1.5 text-xs text-ink/40">
                         {typeof note.createdBy === 'string'

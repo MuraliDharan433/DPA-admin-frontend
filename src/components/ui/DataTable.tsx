@@ -54,19 +54,71 @@ export function DataTable<T>({
 
   const isEmpty = !isLoading && data.length === 0;
 
+  // Mobile: first column is the card title, header-less columns (row actions) sit top-right,
+  // every other column - including ones hidden in the desktop table - becomes a label/value pair.
+  const [titleCol, ...restCols] = columns;
+  const actionCols = restCols.filter((c) => !c.header);
+  const detailCols = restCols.filter((c) => c.header);
+
   return (
     <div>
-      <div className="overflow-x-auto">
+      <ul className="divide-y divide-shade/[0.06] sm:hidden" aria-busy={isLoading || undefined}>
+        {isLoading &&
+          Array.from({ length: 4 }).map((_, i) => (
+            <li key={i} className="space-y-2 px-4 py-4">
+              <Skeleton className="h-4 w-40" />
+              <Skeleton className="h-3 w-56" />
+            </li>
+          ))}
+        {!isLoading &&
+          titleCol &&
+          data.map((row) => (
+            <li
+              key={getRowKey(row)}
+              onClick={() => onRowClick?.(row)}
+              onKeyDown={(e) => {
+                if (onRowClick && e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  onRowClick(row);
+                }
+              }}
+              tabIndex={onRowClick ? 0 : undefined}
+              className={cn('px-4 py-3.5', onRowClick && 'cursor-pointer active:bg-brand-50/60')}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 text-sm text-ink">{titleCol.render(row)}</div>
+                {actionCols.length > 0 && (
+                  <div className="flex shrink-0 items-center gap-1">
+                    {actionCols.map((c) => (
+                      <div key={c.key}>{c.render(row)}</div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {detailCols.length > 0 && (
+                <dl className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2">
+                  {detailCols.map((c) => (
+                    <div key={c.key} className="min-w-0">
+                      <dt className="text-[11px] font-medium uppercase tracking-wide text-ink/40">{c.header}</dt>
+                      <dd className="mt-0.5 break-words text-sm text-ink/80">{c.render(row)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </li>
+          ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto sm:block">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
-            <tr className="border-b border-black/[0.06] text-left">
+            <tr className="border-b border-shade/[0.06] text-left">
               {columns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
                   className={cn(
-                    'px-5 py-3 text-xs font-semibold uppercase tracking-wide text-ink/40',
-                    col.hideOnMobile && 'hidden sm:table-cell',
+                    'whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink/40',
                     col.className,
                   )}
                 >
@@ -93,13 +145,13 @@ export function DataTable<T>({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-black/[0.06]" aria-busy={isLoading || undefined}>
+          <tbody className="divide-y divide-shade/[0.06]" aria-busy={isLoading || undefined}>
             {isLoading && <tr className="sr-only"><td>Loading results…</td></tr>}
             {isLoading &&
               Array.from({ length: 6 }).map((_, r) => (
                 <tr key={r}>
                   {columns.map((col) => (
-                    <td key={col.key} className={cn('px-5 py-3.5', col.hideOnMobile && 'hidden sm:table-cell')}>
+                    <td key={col.key} className="px-5 py-3.5">
                       <Skeleton className="h-4 w-full max-w-40" />
                     </td>
                   ))}
@@ -117,8 +169,7 @@ export function DataTable<T>({
                     <td
                       key={col.key}
                       className={cn(
-                        'px-5 py-3.5 align-middle text-ink/80',
-                        col.hideOnMobile && 'hidden sm:table-cell',
+                        'px-4 py-3.5 align-middle text-ink/80',
                         col.className,
                       )}
                     >
@@ -134,7 +185,7 @@ export function DataTable<T>({
       {isEmpty && <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />}
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between border-t border-black/[0.06] px-5 py-3">
+        <div className="flex items-center justify-between border-t border-shade/[0.06] px-5 py-3">
           <p className="text-xs text-ink/45">
             Page {pagination.page} of {pagination.totalPages} &middot; {pagination.total} total
           </p>
@@ -142,7 +193,7 @@ export function DataTable<T>({
             <button
               disabled={pagination.page <= 1}
               onClick={() => onPageChange?.(pagination.page - 1)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 text-ink/60 transition-colors hover:bg-black/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-shade/10 text-ink/60 transition-colors hover:bg-shade/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Previous page"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -150,7 +201,7 @@ export function DataTable<T>({
             <button
               disabled={pagination.page >= pagination.totalPages}
               onClick={() => onPageChange?.(pagination.page + 1)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-black/10 text-ink/60 transition-colors hover:bg-black/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-shade/10 text-ink/60 transition-colors hover:bg-shade/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Next page"
             >
               <ChevronRight className="h-4 w-4" />

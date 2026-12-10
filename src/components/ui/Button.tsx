@@ -16,8 +16,8 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const VARIANT_CLASSES: Record<Variant, string> = {
   primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-soft focus-visible:ring-brand-500',
   secondary: 'bg-brand-50 text-brand-700 hover:bg-brand-100 focus-visible:ring-brand-300',
-  outline: 'border border-black/10 bg-white text-ink hover:bg-black/[0.03] focus-visible:ring-brand-300',
-  ghost: 'text-ink/70 hover:bg-black/[0.04] focus-visible:ring-brand-300',
+  outline: 'border border-shade/10 bg-surface text-ink hover:bg-shade/[0.03] focus-visible:ring-brand-300',
+  ghost: 'text-ink/70 hover:bg-shade/[0.04] focus-visible:ring-brand-300',
   danger: 'bg-red-600 text-white hover:bg-red-700 shadow-soft focus-visible:ring-red-400',
 };
 
@@ -33,7 +33,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          'inline-flex items-center justify-center rounded-lg font-medium transition-colors duration-150 ease-[var(--ease-premium)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+          'inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium transition-colors duration-150 ease-[var(--ease-premium)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
           VARIANT_CLASSES[variant],
           SIZE_CLASSES[size],
           className,

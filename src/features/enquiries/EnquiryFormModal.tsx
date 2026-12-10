@@ -60,7 +60,7 @@ export function EnquiryFormModal({ open, onClose }: { open: boolean; onClose: ()
             id="message"
             rows={3}
             placeholder="Notes about this enquiry..."
-            className="w-full rounded-lg border border-black/10 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
+            className="w-full rounded-lg border border-shade/10 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
             {...register('message')}
           />
         </Field>

@@ -79,7 +79,7 @@ export function NotificationBell() {
     <div className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className="relative rounded-lg p-2 text-ink/60 transition-colors hover:bg-black/[0.04]"
+        className="relative rounded-lg p-2 text-ink/60 transition-colors hover:bg-shade/[0.04]"
         aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : 'Notifications'}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -94,8 +94,8 @@ export function NotificationBell() {
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div role="menu" aria-label="Notifications" className="absolute right-0 z-20 mt-2 w-80 rounded-xl border border-black/[0.06] bg-white shadow-lift">
-            <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-3">
+          <div role="menu" aria-label="Notifications" className="absolute right-0 z-20 mt-2 w-80 rounded-xl border border-shade/[0.06] bg-surface shadow-lift">
+            <div className="flex items-center justify-between border-b border-shade/[0.06] px-4 py-3">
               <p className="text-sm font-semibold text-ink">Notifications</p>
               {!!unreadCount && (
                 <button
@@ -120,7 +120,7 @@ export function NotificationBell() {
                     key={n._id}
                     onClick={() => handleClick(n)}
                     className={cn(
-                      'block w-full border-b border-black/[0.04] px-4 py-3 text-left last:border-0 hover:bg-black/[0.02]',
+                      'block w-full border-b border-shade/[0.04] px-4 py-3 text-left last:border-0 hover:bg-shade/[0.02]',
                       !n.isRead && 'bg-brand-50/50',
                     )}
                   >

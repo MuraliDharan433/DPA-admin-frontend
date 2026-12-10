@@ -20,7 +20,7 @@ const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 function SummaryCard({ label, value, tone }: { label: string; value: string; tone?: 'good' | 'due' }) {
   return (
-    <div className="rounded-xl border border-black/[0.06] px-4 py-3">
+    <div className="rounded-xl border border-shade/[0.06] px-4 py-3">
       <p className="text-xs font-medium uppercase tracking-wide text-ink/40">{label}</p>
       <p
         className={cn(
@@ -102,7 +102,7 @@ export function FeesTab({ student }: { student: Student }) {
       {canEdit && (
         <form
           onSubmit={handleSubmit((v) => addMutation.mutate(v))}
-          className="space-y-3 rounded-xl border border-black/[0.06] p-4"
+          className="space-y-3 rounded-xl border border-shade/[0.06] p-4"
         >
           <p className="text-sm font-medium text-ink/80">Record a payment</p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
@@ -148,7 +148,7 @@ export function FeesTab({ student }: { student: Student }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
-              <tr className="border-b border-black/[0.06] text-left">
+              <tr className="border-b border-shade/[0.06] text-left">
                 {['Amount', 'Term', 'Account', 'Paid On', 'Recorded By', ''].map((h) => (
                   <th
                     key={h}
@@ -160,7 +160,7 @@ export function FeesTab({ student }: { student: Student }) {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-black/[0.06]">
+            <tbody className="divide-y divide-shade/[0.06]">
               {payments.map((p) => (
                 <tr key={p._id}>
                   <td className="px-3 py-3 font-medium text-ink">{inr(p.amount)}</td>

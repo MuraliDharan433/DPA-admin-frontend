@@ -8,7 +8,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Badge } from '@/components/ui/Badge';
-import { followUpsApi } from '@/api/enquiries.api';
+import { enquiriesApi, followUpsApi } from '@/api/enquiries.api';
 import { getErrorMessage } from '@/api/client';
 import { toast } from '@/store/toast.store';
 import { cn } from '@/utils/cn';
@@ -20,6 +20,8 @@ const SCOPES = [
   { label: 'Overdue', value: 'overdue' },
   { label: 'Upcoming', value: 'upcoming' },
   { label: 'All', value: '' },
+  // Enquiries marked "Follow Up" that have no dated follow-up yet - they would otherwise be invisible here.
+  { label: 'Needs a date', value: 'unscheduled' },
 ];
 
 export function FollowUpsPage() {
@@ -28,16 +30,76 @@ export function FollowUpsPage() {
   const [scope, setScope] = useState('today');
   const [page, setPage] = useState(1);
 
+  const unscheduled = scope === 'unscheduled';
+
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['follow-ups', { scope, page }],
     queryFn: () => followUpsApi.list({ page, limit: 10, scope: scope || undefined }),
+    enabled: !unscheduled,
   });
+
+  // "Follow Up" enquiries minus those that already have a pending dated follow-up.
+  const needsDate = useQuery({
+    queryKey: ['follow-ups', 'needs-date'],
+    queryFn: async () => {
+      const [enquiries, pending] = await Promise.all([
+        enquiriesApi.list({ page: 1, limit: 100, status: 'FOLLOW_UP' }),
+        followUpsApi.list({ page: 1, limit: 100, status: 'PENDING' }),
+      ]);
+      const scheduled = new Set(
+        pending.data.map((f) => (typeof f.enquiry === 'string' ? f.enquiry : f.enquiry._id)),
+      );
+      return enquiries.data.filter((e) => !scheduled.has(e._id));
+    },
+    enabled: unscheduled,
+  });
+
+  const needsDateColumns: Column<Enquiry>[] = [
+    {
+      key: 'name',
+      header: 'Enquiry',
+      render: (e) => (
+        <div>
+          <p className="font-medium text-ink">{e.name}</p>
+          <p className="text-xs text-ink/45">{e.email}</p>
+        </div>
+      ),
+    },
+    { key: 'mobile', header: 'Mobile', render: (e) => e.mobile },
+    {
+      key: 'assignedTo',
+      header: 'Assigned To',
+      render: (e) => {
+        const who = nameOf(e.assignedTo);
+        return who === '-' ? <span className="text-ink/35">Unassigned</span> : who;
+      },
+    },
+    { key: 'received', header: 'Received', render: (e) => format(new Date(e.createdAt), 'dd MMM yyyy'), hideOnMobile: true },
+    {
+      key: 'actions',
+      header: '',
+      className: 'text-right',
+      render: (e) => (
+        <button
+          onClick={(ev) => {
+            ev.stopPropagation();
+            router.push(`/enquiries/${e._id}`);
+          }}
+          className="rounded-full border border-brand-200 px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50"
+        >
+          Schedule follow-up
+        </button>
+      ),
+    },
+  ];
 
   const completeMutation = useMutation({
     mutationFn: (id: string) => followUpsApi.update(id, { status: 'COMPLETED' }),
     onSuccess: () => {
       toast.success('Marked as completed');
       queryClient.invalidateQueries({ queryKey: ['follow-ups'] });
+      queryClient.invalidateQueries({ queryKey: ['enquiries'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (err) => toast.error('Could not update follow-up', getErrorMessage(err)),
   });
@@ -118,7 +180,7 @@ export function FollowUpsPage() {
             }}
             className={cn(
               'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-              scope === s.value ? 'bg-brand-600 text-white' : 'bg-white text-ink/60 hover:bg-black/[0.04]',
+              scope === s.value ? 'bg-brand-600 text-white' : 'bg-surface text-ink/60 hover:bg-shade/[0.04]',
             )}
           >
             {s.label}
@@ -126,6 +188,21 @@ export function FollowUpsPage() {
         ))}
       </div>
 
+      {unscheduled ? (
+        <Card>
+          <DataTable
+            columns={needsDateColumns}
+            data={needsDate.data || []}
+            getRowKey={(e) => e._id}
+            isLoading={needsDate.isLoading}
+            isError={needsDate.isError}
+            onRetry={needsDate.refetch}
+            onRowClick={(e) => router.push(`/enquiries/${e._id}`)}
+            emptyTitle="Nothing waiting for a date"
+            emptyDescription="Every enquiry marked Follow Up has a follow-up scheduled."
+          />
+        </Card>
+      ) : (
       <Card>
         <DataTable
           columns={columns}
@@ -140,6 +217,7 @@ export function FollowUpsPage() {
           onPageChange={setPage}
         />
       </Card>
+      )}
     </div>
   );
 }

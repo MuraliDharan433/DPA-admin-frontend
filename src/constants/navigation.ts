@@ -15,6 +15,9 @@ import {
   FileText,
   CalendarClock,
   ClipboardList,
+  Sparkles,
+  CheckCircle2,
+  Award,
 } from 'lucide-react';
 import type { PermissionKey } from './permissions';
 import { PERMISSIONS } from './permissions';
@@ -44,10 +47,10 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Inbox,
     permission: PERMISSIONS.ENQUIRIES_VIEW,
     children: [
-      { label: 'All Enquiries', to: '/enquiries' },
-      { label: 'New', to: '/enquiries?status=NEW' },
+      { label: 'All Enquiries', to: '/enquiries', icon: Inbox },
+      { label: 'New', to: '/enquiries?status=NEW', icon: Sparkles },
       { label: 'Follow-ups', to: '/enquiries/follow-ups', icon: CalendarClock },
-      { label: 'Converted', to: '/enquiries?status=CONVERTED' },
+      { label: 'Converted', to: '/enquiries?status=CONVERTED', icon: CheckCircle2 },
     ],
   },
   { label: 'Courses', to: '/courses', icon: BookOpen, permission: PERMISSIONS.COURSES_VIEW },
@@ -57,7 +60,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Briefcase,
     permission: PERMISSIONS.PLACEMENTS_VIEW,
     children: [
-      { label: 'Students', to: '/placements' },
+      { label: 'Students', to: '/placements', icon: Award },
       { label: 'Companies', to: '/companies', icon: Building2 },
       { label: 'Applications', to: '/applications', icon: FileText },
       { label: 'Interviews', to: '/interviews', icon: CalendarClock },
@@ -68,3 +71,28 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Audit Logs', to: '/audit-logs', icon: ShieldCheck, permission: PERMISSIONS.AUDIT_LOGS_VIEW },
   { label: 'Settings', to: '/settings', icon: Settings, permission: PERMISSIONS.SETTINGS_VIEW },
 ];
+
+/**
+ * Resolves the breadcrumb trail (e.g. ["Placements", "Companies"]) for a pathname by
+ * picking the nav leaf with the longest matching path. Detail pages such as
+ * /students/123 fall back to their list page's label.
+ */
+export function getPageTrail(pathname: string): string[] {
+  let best: { trail: string[]; len: number } | null = null;
+  const walk = (items: NavItem[], parents: string[]) => {
+    for (const item of items) {
+      if (item.children?.length) {
+        walk(item.children, [...parents, item.label]);
+      } else if (item.to) {
+        const base = item.to.split('?')[0];
+        const matches = pathname === base || (base !== '/dashboard' && pathname.startsWith(`${base}/`));
+        if (matches && (!best || base.length > best.len)) {
+          best = { trail: [...parents, item.label], len: base.length };
+        }
+      }
+    }
+  };
+  walk(NAV_ITEMS, []);
+  const found = best as { trail: string[]; len: number } | null;
+  return found ? found.trail : [];
+}

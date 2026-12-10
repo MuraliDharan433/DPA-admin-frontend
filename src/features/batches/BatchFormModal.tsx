@@ -50,8 +50,8 @@ export function BatchFormModal({
     enabled: open,
   });
   const { data: trainers } = useQuery({
-    queryKey: ['users', 'lookup', 'TRAINER'],
-    queryFn: () => usersApi.lookup('TRAINER'),
+    queryKey: ['users', 'lookup', 'OWNER,ADMIN,TRAINER'],
+    queryFn: () => usersApi.lookup('OWNER,ADMIN,TRAINER'),
     enabled: open,
   });
 

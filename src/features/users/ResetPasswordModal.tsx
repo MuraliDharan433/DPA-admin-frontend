@@ -53,7 +53,7 @@ export function ResetPasswordModal({
       ) : (
         <div className="space-y-4">
           <p className="text-sm text-ink/60">Share this temporary password securely - it won&apos;t be shown again.</p>
-          <div className="flex items-center justify-between rounded-lg border border-black/10 bg-black/[0.02] px-3 py-2.5">
+          <div className="flex items-center justify-between rounded-lg border border-shade/10 bg-shade/[0.02] px-3 py-2.5">
             <code className="font-mono text-sm text-ink">{tempPassword}</code>
             <button
               onClick={() => {

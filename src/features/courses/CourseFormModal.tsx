@@ -99,7 +99,7 @@ export function CourseFormModal({
           <textarea
             id="description"
             rows={3}
-            className="w-full rounded-lg border border-black/10 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
+            className="w-full rounded-lg border border-shade/10 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
             {...register('description')}
           />
         </Field>

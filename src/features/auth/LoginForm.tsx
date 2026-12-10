@@ -81,8 +81,9 @@ export function LoginForm() {
             <button
               type="button"
               onClick={() => setShowPassword((s) => !s)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/35 hover:text-ink/60"
-              tabIndex={-1}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded text-ink/40 hover:text-ink/70"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -93,7 +94,7 @@ export function LoginForm() {
           <label className="flex items-center gap-2 text-sm text-ink/60">
             <input
               type="checkbox"
-              className="h-4 w-4 rounded border-black/20 text-brand-600 focus:ring-brand-400"
+              className="h-4 w-4 rounded border-shade/20 text-brand-600 focus:ring-brand-400"
               {...register('rememberMe')}
             />
             Remember me
