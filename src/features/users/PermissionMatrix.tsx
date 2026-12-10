@@ -19,9 +19,9 @@ export function PermissionMatrix({
   disabledKeys?: PermissionKey[];
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-black/[0.06]">
+    <div className="overflow-x-auto rounded-xl border border-shade/[0.06]">
       <table className="w-full min-w-[480px] text-sm">
-        <tbody className="divide-y divide-black/[0.06]">
+        <tbody className="divide-y divide-shade/[0.06]">
           {Object.entries(PERMISSION_GROUPS).map(([group, def]) => (
             <tr key={group}>
               <td className="w-40 px-4 py-3 align-top text-sm font-medium text-ink">{def.label}</td>
@@ -40,14 +40,14 @@ export function PermissionMatrix({
                           'flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors',
                           isChecked
                             ? 'border-brand-300 bg-brand-50 text-brand-700'
-                            : 'border-black/10 text-ink/50 hover:bg-black/[0.03]',
+                            : 'border-shade/10 text-ink/50 hover:bg-shade/[0.03]',
                           isDisabled && 'cursor-not-allowed opacity-50',
                         )}
                       >
                         <span
                           className={cn(
                             'flex h-3.5 w-3.5 items-center justify-center rounded border',
-                            isChecked ? 'border-brand-600 bg-brand-600' : 'border-black/20 bg-white',
+                            isChecked ? 'border-brand-600 bg-brand-600' : 'border-shade/20 bg-surface',
                           )}
                         >
                           {isChecked && <Check className="h-2.5 w-2.5 text-white" />}

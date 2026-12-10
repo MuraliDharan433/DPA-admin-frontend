@@ -108,7 +108,7 @@ export function UsersPage() {
                 setEditing(u);
                 setFormOpen(true);
               }}
-              className="rounded-lg p-1.5 text-ink/40 hover:bg-black/[0.04] hover:text-ink/70"
+              className="rounded-lg p-1.5 text-ink/40 hover:bg-shade/[0.04] hover:text-ink/70"
               title="Edit"
             >
               <Pencil className="h-4 w-4" />
@@ -117,7 +117,7 @@ export function UsersPage() {
           {can(PERMISSIONS.USERS_EDIT) && u.role.name !== 'OWNER' && (
             <button
               onClick={() => setResetting(u)}
-              className="rounded-lg p-1.5 text-ink/40 hover:bg-black/[0.04] hover:text-ink/70"
+              className="rounded-lg p-1.5 text-ink/40 hover:bg-shade/[0.04] hover:text-ink/70"
               title="Reset Password"
             >
               <KeyRound className="h-4 w-4" />

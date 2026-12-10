@@ -14,7 +14,7 @@ function StarRating({ value }: { value: number }) {
   return (
     <div className="flex items-center gap-0.5" aria-label={`Rated ${value} out of 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <Star key={n} aria-hidden className={cn('h-4 w-4', n <= value ? 'fill-amber-400 text-amber-400' : 'text-black/15')} />
+        <Star key={n} aria-hidden className={cn('h-4 w-4', n <= value ? 'fill-amber-400 text-amber-400' : 'text-shade/15')} />
       ))}
     </div>
   );
@@ -79,7 +79,7 @@ export function MockSessionDetailModal({
         </section>
 
         {student && (
-          <section className="border-t border-black/[0.06] pt-5">
+          <section className="border-t border-shade/[0.06] pt-5">
             <div className="mb-2 flex items-center gap-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-ink/40">Candidate Experience</p>
               <Badge tone={student.studentType === 'EXPERIENCED' ? 'brand' : 'neutral'}>
@@ -100,7 +100,7 @@ export function MockSessionDetailModal({
                   <div className="mt-4 space-y-2">
                     <p className="text-xs font-medium uppercase tracking-wide text-ink/40">Companies Worked</p>
                     {student.workHistory.map((w, i) => (
-                      <div key={i} className="rounded-xl border border-black/[0.06] p-3 text-sm">
+                      <div key={i} className="rounded-xl border border-shade/[0.06] p-3 text-sm">
                         <p className="font-medium text-ink">{w.company}</p>
                         <p className="text-xs text-ink/45">
                           {w.role || 'Role not specified'}
@@ -118,7 +118,7 @@ export function MockSessionDetailModal({
         )}
 
         {student && (
-          <section className="border-t border-black/[0.06] pt-5">
+          <section className="border-t border-shade/[0.06] pt-5">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/40">Training Status</p>
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <Row label="Training Status" value={humanizeEnum(student.trainingStatus)} />

@@ -24,7 +24,7 @@ function ProgressCell({ student }: { student: Student }) {
 
   return (
     <div className="flex items-center gap-2">
-      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-black/[0.06]">
+      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-shade/[0.06]">
         <div
           className={cn('h-full rounded-full', done === total ? 'bg-success' : 'bg-brand-600')}
           style={{ width: `${(done / total) * 100}%` }}
@@ -39,25 +39,28 @@ function ClassScheduleCard({ course, batch, students }: { course: Course; batch:
   const modules = course.modules || [];
   if (!modules.length) return null;
 
-  let nextUpFound = false;
+  const isModuleDone = (moduleName: string) =>
+    students.length > 0 &&
+    students.every((s) => s.completedModules?.some((m) => m.module === moduleName && !!m.completedAt));
+  // The first module that isn't completed by every student is "next up".
+  const nextUpIndex = modules.findIndex((m) => !isModuleDone(m));
 
   return (
     <Card>
-      <div className="border-b border-black/[0.06] px-5 py-4">
+      <div className="border-b border-shade/[0.06] px-5 py-4">
         <h2 className="font-display text-sm font-semibold text-ink">Classes in this Batch</h2>
         <p className="mt-0.5 text-xs text-ink/45">
           {course.name} &middot; starts {format(new Date(batch.startDate), 'dd MMM yyyy')}
         </p>
       </div>
-      <div className="divide-y divide-black/[0.06]">
+      <div className="divide-y divide-shade/[0.06]">
         {modules.map((moduleName, index) => {
           const completions = students
             .map((s) => s.completedModules?.find((m) => m.module === moduleName)?.completedAt)
             .filter((d): d is string => !!d);
           const doneCount = completions.length;
           const allDone = students.length > 0 && doneCount === students.length;
-          const isNextUp = !allDone && !nextUpFound;
-          if (isNextUp) nextUpFound = true;
+          const isNextUp = index === nextUpIndex;
           const earliestStart = completions.length
             ? completions.reduce((a, b) => (a < b ? a : b))
             : undefined;
@@ -162,7 +165,7 @@ export function BatchDetailPage({ batchId }: { batchId: string }) {
             </p>
             <p className="mt-1 text-xs text-ink/40">Trainer: {trainerName(batch.trainer)}</p>
           </div>
-          <div className="flex items-center gap-2 rounded-xl border border-black/[0.06] px-4 py-2">
+          <div className="flex items-center gap-2 rounded-xl border border-shade/[0.06] px-4 py-2">
             <Users className="h-4 w-4 text-brand-500" />
             <span className="text-sm font-medium text-ink">{students?.data.length ?? 0} / {batch.capacity} students</span>
           </div>
@@ -174,7 +177,7 @@ export function BatchDetailPage({ batchId }: { batchId: string }) {
       )}
 
       <Card>
-        <div className="border-b border-black/[0.06] px-5 py-4">
+        <div className="border-b border-shade/[0.06] px-5 py-4">
           <h2 className="font-display text-sm font-semibold text-ink">Students in this batch</h2>
           <p className="mt-0.5 text-xs text-ink/45">Click a student to view their full profile.</p>
         </div>

@@ -86,7 +86,7 @@ export function CoursesPage() {
                 setEditing(c);
                 setFormOpen(true);
               }}
-              className="rounded-lg p-1.5 text-ink/40 hover:bg-black/[0.04] hover:text-ink/70"
+              className="rounded-lg p-1.5 text-ink/40 hover:bg-shade/[0.04] hover:text-ink/70"
               aria-label="Edit course"
             >
               <Pencil className="h-4 w-4" />

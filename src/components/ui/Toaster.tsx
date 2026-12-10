@@ -23,7 +23,7 @@ export function Toaster() {
           <div
             key={t.id}
             className={cn(
-              'flex items-start gap-3 rounded-xl border border-black/5 bg-white p-4 shadow-lift ring-1 transition-all',
+              'flex items-start gap-3 rounded-xl border border-shade/5 bg-surface p-4 shadow-lift ring-1 transition-all',
               variant.ring,
             )}
             role="alert"

@@ -10,6 +10,8 @@ import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Toolbar } from '@/components/ui/Toolbar';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { ExportButton } from '@/components/ui/ExportButton';
+import type { CsvColumn } from '@/utils/exportCsv';
 import { Select } from '@/components/ui/Select';
 import { enquiriesApi } from '@/api/enquiries.api';
 import { usersApi } from '@/api/users.api';
@@ -32,6 +34,20 @@ const STATUS_TABS: { label: string; value: EnquiryStatus | '' }[] = [
   { label: 'Not Interested', value: 'NOT_INTERESTED' },
   { label: 'Converted', value: 'CONVERTED' },
   { label: 'Lost', value: 'LOST' },
+];
+
+const ENQUIRY_CSV_COLUMNS: CsvColumn<Enquiry>[] = [
+  { header: 'Name', value: (e) => e.name },
+  { header: 'Email', value: (e) => e.email },
+  { header: 'Mobile', value: (e) => e.mobile },
+  { header: 'Course', value: (e) => e.course },
+  { header: 'Status', value: (e) => humanizeEnum(e.status) },
+  { header: 'Source', value: (e) => humanizeEnum(e.source) },
+  {
+    header: 'Assigned To',
+    value: (e) => (!e.assignedTo || typeof e.assignedTo === 'string' ? '' : `${e.assignedTo.firstName} ${e.assignedTo.lastName}`),
+  },
+  { header: 'Received', value: (e) => e.createdAt.slice(0, 10) },
 ];
 
 export function EnquiriesListPage() {
@@ -60,8 +76,8 @@ export function EnquiriesListPage() {
   });
 
   const { data: assignees } = useQuery({
-    queryKey: ['users', 'lookup', 'COUNSELOR,ADMIN'],
-    queryFn: () => usersApi.lookup('COUNSELOR,ADMIN'),
+    queryKey: ['users', 'lookup', 'OWNER,ADMIN,COUNSELOR'],
+    queryFn: () => usersApi.lookup('OWNER,ADMIN,COUNSELOR'),
     enabled: can(PERMISSIONS.ENQUIRIES_ASSIGN),
   });
 
@@ -91,7 +107,7 @@ export function EnquiriesListPage() {
     { key: 'course', header: 'Course', render: (e) => e.course || '-', hideOnMobile: true },
     {
       key: 'source',
-      header: 'How They Found Us',
+      header: 'Source',
       render: (e) => <Badge tone={ENQUIRY_SOURCE_TONE[e.source]}>{humanizeEnum(e.source)}</Badge>,
       hideOnMobile: true,
     },
@@ -123,14 +139,14 @@ export function EnquiriesListPage() {
         )}
       </div>
 
-      <div className="scrollbar-thin flex gap-1 overflow-x-auto">
+      <div className="scrollbar-none flex gap-1 overflow-x-auto">
         {STATUS_TABS.map((t) => (
           <button
             key={t.label}
             onClick={() => setStatus(t.value)}
             className={cn(
               'shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-              status === t.value ? 'bg-brand-600 text-white' : 'bg-white text-ink/60 hover:bg-black/[0.04]',
+              status === t.value ? 'bg-brand-600 text-white' : 'bg-surface text-ink/60 hover:bg-shade/[0.04]',
             )}
           >
             {t.label}
@@ -177,6 +193,23 @@ export function EnquiriesListPage() {
                 </Select>
               )}
             </>
+          }
+          actions={
+            <ExportButton
+              filename={status ? `enquiries-${status.toLowerCase()}` : 'enquiries'}
+              total={data?.pagination.total}
+              columns={ENQUIRY_CSV_COLUMNS}
+              fetchPage={(p, limit) =>
+                enquiriesApi.list({
+                  page: p,
+                  limit,
+                  search: debouncedSearch || undefined,
+                  status: status || undefined,
+                  source: source || undefined,
+                  assignedTo: assignedTo || undefined,
+                })
+              }
+            />
           }
         />
         <DataTable

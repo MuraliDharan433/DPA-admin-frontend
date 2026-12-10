@@ -35,7 +35,7 @@ function StarRating({ value, onChange }: { value: number; onChange?: (v: number)
           tabIndex={onChange ? 0 : -1}
         >
           <Star
-            className={cn('h-4 w-4', n <= value ? 'fill-amber-400 text-amber-400' : 'text-black/15')}
+            className={cn('h-4 w-4', n <= value ? 'fill-amber-400 text-amber-400' : 'text-shade/15')}
           />
         </button>
       ))}
@@ -54,8 +54,8 @@ export function MockSessionsTab({ studentId }: { studentId: string }) {
   });
 
   const { data: trainers } = useQuery({
-    queryKey: ['users', 'lookup', 'TRAINER'],
-    queryFn: () => usersApi.lookup('TRAINER'),
+    queryKey: ['users', 'lookup', 'OWNER,ADMIN,TRAINER'],
+    queryFn: () => usersApi.lookup('OWNER,ADMIN,TRAINER'),
     enabled: can(PERMISSIONS.MOCK_CREATE),
   });
 
@@ -83,14 +83,16 @@ export function MockSessionsTab({ studentId }: { studentId: string }) {
     onError: (err) => toast.error('Could not delete mock session', getErrorMessage(err)),
   });
 
-  const trainerName = (t: UserRef | string) => (typeof t === 'string' ? '-' : `${t.firstName} ${t.lastName}`);
+  // The referenced user can be null if the account was deleted after the session was logged.
+  const trainerName = (t: UserRef | string | null | undefined) =>
+    !t || typeof t === 'string' ? '-' : `${t.firstName} ${t.lastName}`;
 
   return (
     <div className="space-y-4">
       {can(PERMISSIONS.MOCK_CREATE) && (
         <form
           onSubmit={handleSubmit((v) => createMutation.mutate(v))}
-          className="space-y-3 rounded-xl border border-black/[0.06] p-4"
+          className="space-y-3 rounded-xl border border-shade/[0.06] p-4"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field label="Type" htmlFor="type">
@@ -116,7 +118,7 @@ export function MockSessionsTab({ studentId }: { studentId: string }) {
               id="feedback"
               rows={2}
               placeholder="How did the student perform?"
-              className="w-full rounded-lg border border-black/10 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
+              className="w-full rounded-lg border border-shade/10 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
               {...register('feedback')}
             />
           </Field>
@@ -146,7 +148,7 @@ export function MockSessionsTab({ studentId }: { studentId: string }) {
       ) : (
         <div className="space-y-2">
           {sessions.map((s) => (
-            <div key={s._id} className="rounded-xl border border-black/[0.06] p-3">
+            <div key={s._id} className="rounded-xl border border-shade/[0.06] p-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">

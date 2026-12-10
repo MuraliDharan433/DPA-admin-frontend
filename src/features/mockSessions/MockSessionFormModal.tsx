@@ -27,7 +27,7 @@ function StarRating({ value, onChange }: { value: number; onChange: (v: number) 
           aria-pressed={n <= value}
           className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
         >
-          <Star className={cn('h-5 w-5', n <= value ? 'fill-amber-400 text-amber-400' : 'text-black/15')} />
+          <Star className={cn('h-5 w-5', n <= value ? 'fill-amber-400 text-amber-400' : 'text-shade/15')} />
         </button>
       ))}
     </div>
@@ -44,8 +44,8 @@ export function MockSessionFormModal({ open, onClose }: { open: boolean; onClose
     enabled: open,
   });
   const { data: trainers } = useQuery({
-    queryKey: ['users', 'lookup', 'TRAINER'],
-    queryFn: () => usersApi.lookup('TRAINER'),
+    queryKey: ['users', 'lookup', 'OWNER,ADMIN,TRAINER'],
+    queryFn: () => usersApi.lookup('OWNER,ADMIN,TRAINER'),
     enabled: open,
   });
 
@@ -101,7 +101,7 @@ export function MockSessionFormModal({ open, onClose }: { open: boolean; onClose
             id="feedback"
             rows={3}
             placeholder="How did the student perform?"
-            className="w-full rounded-lg border border-black/10 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
+            className="w-full rounded-lg border border-shade/10 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300"
             {...register('feedback')}
           />
         </Field>
