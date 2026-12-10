@@ -5,7 +5,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { format } from 'date-fns';
-import { ArrowLeft, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -58,6 +59,21 @@ export function StudentProfilePage({ studentId }: { studentId: string }) {
   const { data: student, isLoading, isError, refetch } = useQuery({
     queryKey: ['students', studentId],
     queryFn: () => studentsApi.getById(studentId),
+  });
+
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const deleteMutation = useMutation({
+    mutationFn: () => studentsApi.remove(studentId),
+    onSuccess: () => {
+      toast.success('Student deleted');
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      router.replace('/students');
+    },
+    onError: (err) => {
+      setConfirmDelete(false);
+      toast.error('Could not delete student', getErrorMessage(err));
+    },
   });
 
   const { register, handleSubmit, reset } = useForm<{ text: string }>();
@@ -122,13 +138,31 @@ export function StudentProfilePage({ studentId }: { studentId: string }) {
               </Badge>
             </div>
           </div>
-          {can(PERMISSIONS.STUDENTS_EDIT) && (
-            <Button variant="outline" onClick={() => router.push(`/students/${student._id}/edit`)}>
-              <Pencil className="h-4 w-4" /> Edit Student
-            </Button>
-          )}
+          <div className="flex flex-wrap gap-2">
+            {can(PERMISSIONS.STUDENTS_EDIT) && (
+              <Button variant="outline" onClick={() => router.push(`/students/${student._id}/edit`)}>
+                <Pencil className="h-4 w-4" /> Edit Student
+              </Button>
+            )}
+            {can(PERMISSIONS.STUDENTS_DELETE) && (
+              <Button variant="danger" onClick={() => setConfirmDelete(true)}>
+                <Trash2 className="h-4 w-4" /> Delete
+              </Button>
+            )}
+          </div>
         </CardBody>
       </Card>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete student?"
+        description={`${student.firstName} ${student.lastName} (${student.studentId}) and their records will be permanently removed. This cannot be undone.`}
+        confirmLabel="Delete"
+        variant="danger"
+        isLoading={deleteMutation.isPending}
+        onConfirm={() => deleteMutation.mutate()}
+        onCancel={() => setConfirmDelete(false)}
+      />
 
       <Card>
         <div className="scrollbar-none flex gap-1 overflow-x-auto border-b border-shade/[0.06] px-4">
