@@ -1,9 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { getErrorMessage } from '@/api/client';
+import { toast } from '@/store/toast.store';
 import { Card } from '@/components/ui/Card';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Toolbar } from '@/components/ui/Toolbar';
@@ -106,6 +109,19 @@ export function StudentsListPage() {
 
   const courseName = (course: Course | string) => (typeof course === 'string' ? '-' : course.name);
 
+  const queryClient = useQueryClient();
+  const [deleting, setDeleting] = useState<Student | null>(null);
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => studentsApi.remove(id),
+    onSuccess: () => {
+      toast.success('Student deleted');
+      setDeleting(null);
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    },
+    onError: (err) => toast.error('Could not delete student', getErrorMessage(err)),
+  });
+
   const columns: Column<Student>[] = [
     {
       key: 'name',
@@ -137,6 +153,27 @@ export function StudentsListPage() {
       ),
       hideOnMobile: true,
     },
+    ...(can(PERMISSIONS.STUDENTS_DELETE)
+      ? [
+          {
+            key: 'actions',
+            header: '',
+            className: 'text-right',
+            render: (s: Student) => (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setDeleting(s);
+                }}
+                className="rounded-lg p-1.5 text-ink/40 hover:bg-red-50 hover:text-red-600"
+                aria-label="Delete student"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            ),
+          } as Column<Student>,
+        ]
+      : []),
   ];
 
   return (
@@ -294,6 +331,17 @@ export function StudentsListPage() {
           onPageChange={setPage}
         />
       </Card>
+
+      <ConfirmDialog
+        open={!!deleting}
+        title="Delete student?"
+        description={`${deleting?.firstName ?? ''} ${deleting?.lastName ?? ''} (${deleting?.studentId ?? ''}) and their records will be permanently removed. This cannot be undone.`}
+        confirmLabel="Delete"
+        variant="danger"
+        isLoading={deleteMutation.isPending}
+        onConfirm={() => deleting && deleteMutation.mutate(deleting._id)}
+        onCancel={() => setDeleting(null)}
+      />
     </div>
   );
 }
