@@ -1,21 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Line,
-  LineChart,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 import { format, formatDistanceToNow } from 'date-fns';
 import {
   GraduationCap,
@@ -36,6 +21,7 @@ import {
   Plus,
 } from 'lucide-react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import type { ElementType, ReactNode } from 'react';
 import { PERMISSIONS, type PermissionKey } from '@/constants/permissions';
 import { usePermission } from '@/hooks/usePermission';
@@ -45,23 +31,17 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useAuthStore } from '@/store/auth.store';
 import { dashboardApi } from '@/api/dashboard.api';
-import { humanizeEnum } from '@/utils/statusTones';
+
+// recharts is large; load it after the stat cards so it does not delay first paint.
+const DashboardCharts = dynamic(() => import('./DashboardCharts'), {
+  ssr: false,
+  loading: () => <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[21rem]" />)}</div>,
+});
 
 const ACTION_BASE =
   'inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
 const ACTION_PRIMARY = `${ACTION_BASE} bg-brand-600 text-white shadow-soft hover:bg-brand-700`;
 const ACTION_OUTLINE = `${ACTION_BASE} border border-shade/10 bg-surface text-ink hover:bg-shade/[0.03]`;
-
-const CHART_COLORS = ['#3b6ee5', '#38bdf8', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
-
-const TOOLTIP_STYLE = {
-  borderRadius: 12,
-  backgroundColor: 'var(--color-surface)',
-  color: 'var(--color-ink)',
-  border: '1px solid color-mix(in srgb, var(--color-shade) 8%, transparent)',
-  boxShadow: '0 8px 24px -8px rgb(10 25 47 / 0.16)',
-  fontSize: 12,
-};
 
 type Tone = 'brand' | 'cyan' | 'green' | 'amber' | 'violet';
 
@@ -194,6 +174,9 @@ export function DashboardPage(): ReactNode {
         </div>
       </div>
 
+      {/* Reserve the banner's height while stats load so the cards below do not jump down. */}
+      {statsLoading && can(PERMISSIONS.ENQUIRIES_VIEW) && <Skeleton className="h-12" />}
+
       {(pendingFollowUps > 0 || newEnquiries > 0) && can(PERMISSIONS.ENQUIRIES_VIEW) && (
         <div className="grid gap-3 md:grid-cols-2" aria-label="Needs your attention">
           {pendingFollowUps > 0 && (
@@ -228,114 +211,7 @@ export function DashboardPage(): ReactNode {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader><CardTitle>Student Enrollment Trend</CardTitle></CardHeader>
-          <CardBody className="h-64">
-            {chartsLoading ? (
-              <Skeleton className="h-full w-full" />
-            ) : !charts?.studentEnrollmentTrend.length ? (
-              <EmptyState title="No enrollment data yet" />
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={charts.studentEnrollmentTrend}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                  <XAxis dataKey="label" tick={{ fontSize: 12, fill: 'var(--chart-axis)' }} stroke="var(--chart-axis)" />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--chart-axis)' }} stroke="var(--chart-axis)" />
-                  <Tooltip contentStyle={TOOLTIP_STYLE} />
-                  <Line type="monotone" dataKey="count" stroke="#1b4ed8" strokeWidth={2} dot={{ r: 3 }} />
-                </LineChart>
-              </ResponsiveContainer>
-            )}
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>Course-wise Students</CardTitle></CardHeader>
-          <CardBody className="h-64">
-            {chartsLoading ? (
-              <Skeleton className="h-full w-full" />
-            ) : !charts?.courseWiseStudents.length ? (
-              <EmptyState title="No students enrolled yet" />
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={charts.courseWiseStudents} layout="vertical" margin={{ left: 8, right: 16 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--chart-axis)' }} stroke="var(--chart-axis)" />
-                  <YAxis type="category" dataKey="course" width={130} tick={{ fontSize: 11, fill: 'var(--chart-axis)' }} stroke="var(--chart-axis)" />
-                  <Tooltip contentStyle={TOOLTIP_STYLE} />
-                  <Bar dataKey="count" fill="#3b6ee5" radius={[0, 4, 4, 0]} barSize={22} />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>Placement Statistics</CardTitle></CardHeader>
-          <CardBody className="h-64">
-            {chartsLoading ? (
-              <Skeleton className="h-full w-full" />
-            ) : !charts?.placementStatistics.length ? (
-              <EmptyState title="No placement data yet" />
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={charts.placementStatistics}
-                    dataKey="count"
-                    nameKey="status"
-                    innerRadius={45}
-                    outerRadius={70}
-                    paddingAngle={2}
-                  >
-                    {charts.placementStatistics.map((_, i) => (
-                      <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v, _n, p) => [v, humanizeEnum(String(p.payload.status))]} />
-                  <Legend
-                    verticalAlign="bottom"
-                    iconType="circle"
-                    iconSize={8}
-                    formatter={(value) => (
-                      <span className="text-xs text-ink/70">{humanizeEnum(String(value))}</span>
-                    )}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-            )}
-          </CardBody>
-        </Card>
-
-        <Card>
-          <CardHeader><CardTitle>Enquiry Conversion</CardTitle></CardHeader>
-          <CardBody className="h-64">
-            {chartsLoading ? (
-              <Skeleton className="h-full w-full" />
-            ) : !charts?.enquiryConversion?.length ? (
-              <EmptyState
-                title={charts?.enquiryConversion === null ? 'Not visible to your role' : 'No enquiry data yet'}
-              />
-            ) : (
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={charts.enquiryConversion}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                  <XAxis
-                    dataKey="status"
-                    tickFormatter={(v) => humanizeEnum(v)}
-                    tick={{ fontSize: 10, fill: 'var(--chart-axis)' }}
-                    stroke="var(--chart-axis)"
-                  />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--chart-axis)' }} stroke="var(--chart-axis)" />
-                  <Tooltip contentStyle={TOOLTIP_STYLE} labelFormatter={(v) => humanizeEnum(String(v))} />
-                  <Bar dataKey="count" fill="#38bdf8" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            )}
-          </CardBody>
-        </Card>
-      </div>
+      <DashboardCharts charts={charts} chartsLoading={chartsLoading} />
 
       <Card>
         <CardHeader><CardTitle>Recent Activity</CardTitle></CardHeader>
